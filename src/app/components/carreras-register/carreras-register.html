@@ -1,1 +1,35 @@
-<p>carreras-register works!</p>
+<div class="page-container">
+  <h1>Registro de Carreras</h1>
+
+  <form class="formRegister" (ngSubmit)="submitCarrera()">
+    <div class="forms">
+      <label>Nombre de la Carrera</label>
+      <input type="text" [(ngModel)]="nuevaCarrera.nombre" name="nombre" required />
+    </div>
+
+    <div class="forms">
+      <label>Clave</label>
+      <input type="text" [(ngModel)]="nuevaCarrera.clave" name="clave" required />
+    </div>
+
+    <div class="forms">
+      <label>Población Registrada</label>
+      <input type="number" [(ngModel)]="nuevaCarrera.poblacion" name="poblacion" />
+    </div>
+
+    <div class="forms">
+      <label>Población Esperada</label>
+      <input type="number" [(ngModel)]="nuevaCarrera.poblacionEsperada" name="poblacionEsperada" />
+    </div>
+
+    <div class="forms">
+      <label>Logo</label>
+      <input type="file" (change)="handleLogoInput($event.target.files)" accept="image/*" />
+      <img *ngIf="nuevaCarrera.logo" [src]="nuevaCarrera.logo" class="preview-logo" />
+    </div>
+
+    <div class="botones">
+      <button type="submit" class="register-btn">Registrar Carrera</button>
+    </div>
+  </form>
+</div>

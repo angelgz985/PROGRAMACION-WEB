@@ -1,78 +1,258 @@
 <div class="page-container">
   <div class="topbar">
-    <h2>Dashboard - Instituciones</h2>
+    <h2><i class="bi bi-graph-up"></i> Dashboard - Instituciones</h2>
     <div class="top-actions">
-      <button (click)="openTecModal()" class="register-btn">+ Agregar institución</button>
-      <button (click)="logout()" class="login-btn">Cerrar sesión</button>
+      <button (click)="openTecModal()" class="register-btn">
+        <i class="bi bi-plus-circle"></i> Agregar institución
+      </button>
+      <button (click)="logout()" class="login-btn">
+        <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+      </button>
     </div>
   </div>
 
+  <!-- Vista principal de instituciones -->
   <div *ngIf="!selectedTec" class="cards-grid">
-    <div *ngIf="tecs.length === 0">No hay instituciones registradas.</div>
-    <div *ngFor="let t of tecs" class="card">
+    <div *ngIf="tecs.length === 0" class="empty-state">
+      <i class="bi bi-building-x"></i>
+      <p>No hay instituciones registradas.</p>
+    </div>
+
+    <div *ngFor="let t of tecs" class="card institution-card">
       <div class="card-header">
-        <img *ngIf="t.logo" [src]="t.logo" class="logo-thumb" />
-        <div>
-          <h3>{{ t.nombre }}</h3>
-          <div class="muted">CCT: {{ t.CCT }}</div>
-          <div class="muted">{{ t.direccion }}</div>
+        <div class="logo-container">
+          <img *ngIf="t.logo" [src]="t.logo" class="logo-thumb" />
+          <i *ngIf="!t.logo" class="bi bi-building default-logo"></i>
         </div>
-      </div>
-      <div class="card-body">
-        <div>Representante: {{ t.representante }}</div>
-        <div class="card-actions">
-          <button (click)="viewCareers(t)" class="login-btn">Ver carreras</button>
+        <div class="institution-info">
+          <h3>{{ t.nombre }}</h3>
+          <div class="muted"><i class="bi bi-key"></i> CCT: {{ t.CCT }}</div>
+          <div class="muted"><i class="bi bi-geo-alt"></i> {{ t.direccion }}</div>
+          <div class="muted"><i class="bi bi-person"></i> {{ t.representante }}</div>
         </div>
       </div>
 
-      <div class="card-carreras" *ngIf="t.carreras && t.carreras.length">
-        <small>Carreras: {{ t.carreras.length }}</small>
+      <div class="card-body">
+        <div class="stats">
+          <span class="stat-item">
+            <i class="bi bi-book"></i>
+            {{ t.carreras.length || 0 }} carreras
+          </span>
+          <span class="stat-item">
+            <i class="bi bi-people"></i>
+            {{ getTotalStudents(t) }} estudiantes
+          </span>
+        </div>
+
+        <div class="card-actions">
+          <button (click)="viewCareers(t)" class="login-btn">
+            <i class="bi bi-eye"></i> Ver carreras
+          </button>
+          <button (click)="editTec(t)" class="edit-btn">
+            <i class="bi bi-pencil"></i> Editar
+          </button>
+          <button (click)="deleteTec(t.id)" class="delete-btn">
+            <i class="bi bi-trash"></i> Eliminar
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- selected Tec view: list careers and add -->
+  <!-- Vista de carreras de una institución -->
   <div *ngIf="selectedTec" class="selected-panel">
-    <button class="login-btn" (click)="backToList()">← Volver a instituciones</button>
-    <h3>{{ selectedTec.nombre }}</h3>
-    <div class="selected-actions">
-      <button class="register-btn" (click)="openCareerModal()">+ Agregar carrera</button>
+    <div class="panel-header">
+      <button class="back-btn" (click)="backToList()">
+        <i class="bi bi-arrow-left"></i> Volver a instituciones
+      </button>
+      <div class="panel-title">
+        <h3><i class="bi bi-building"></i> {{ selectedTec.nombre }}</h3>
+        <small class="muted">CCT: {{ selectedTec.CCT }}</small>
+      </div>
     </div>
 
-    <div *ngIf="(selectedTec.carreras?.length ?? 0) === 0">No hay carreras registradas.</div>
-    <div class="careers-grid">
+    <div class="selected-actions">
+      <button class="register-btn" (click)="openCareerModal()">
+        <i class="bi bi-plus-circle"></i> Agregar carrera
+      </button>
+    </div>
+
+    <div *ngIf="(selectedTec.carreras?.length ?? 0) === 0" class="empty-state">
+      <i class="bi bi-book"></i>
+      <p>No hay carreras registradas.</p>
+    </div>
+
+    <div class="careers-grid" *ngIf="selectedTec.carreras?.length">
       <div class="career-card" *ngFor="let c of selectedTec.carreras">
-        <img *ngIf="c.logo" [src]="c.logo" class="logo-thumb" />
-        <div>
-          <strong>{{ c.nombre }}</strong>
-          <div class="muted">Clave: {{ c.clave }}</div>
-          <div class="muted">Población: {{ c.poblacion }}</div>
+        <div class="career-header">
+          <div class="career-logo">
+            <img *ngIf="c.logo" [src]="c.logo" class="logo-thumb" />
+            <i *ngIf="!c.logo" class="bi bi-book default-logo"></i>
+          </div>
+          <div class="career-info">
+            <strong>{{ c.nombre }}</strong>
+            <div class="muted"><i class="bi bi-key"></i> Clave: {{ c.clave }}</div>
+            <div class="population-info">
+              <span class="population-item">
+                <i class="bi bi-people"></i> Registrados: {{ c.poblacion }}
+              </span>
+              <span class="population-item">
+                <i class="bi bi-target"></i> Esperados: {{ c.poblacionEsperada || '0' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indicadores de progreso mejorados -->
+        <div class="progress-indicator">
+          <div class="progress-info">
+            <strong>{{ c.nombre }}</strong>
+            <div class="muted">Clave: {{ c.clave }}</div>
+          </div>
+          <div class="progress-stats">
+            <span class="stat-badge stat-registered">
+              <i class="bi bi-people-fill"></i>
+              Registrados: {{ c.poblacion }}
+            </span>
+            <span class="stat-badge stat-expected">
+              <i class="bi bi-target"></i>
+              Esperados: {{ c.poblacionEsperada }}
+            </span>
+            <span class="stat-badge stat-percentage">
+              <i class="bi bi-percent"></i>
+              {{ getProgressPercentage(c) }}%
+            </span>
+          </div>
+        </div>
+
+        <!-- Gráficas para cada carrera - MEJORADAS -->
+        <div class="charts-container">
+          <div class="chart-wrapper">
+            <div class="chart-title">📊 Comparación de Población</div>
+            <canvas [id]="'comparisonChart-' + c.id"></canvas>
+          </div>
+          <div class="chart-wrapper">
+            <div class="chart-title">📈 Progreso de Inscripción</div>
+            <canvas [id]="'progressChart-' + c.id"></canvas>
+          </div>
+        </div>
+
+        <div class="career-actions">
+          <button (click)="editCareer(c)" class="edit-btn">
+            <i class="bi bi-pencil"></i> Editar
+          </button>
+          <button (click)="deleteCareer(c.id!)" class="delete-btn">
+            <i class="bi bi-trash"></i> Eliminar
+          </button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- modal add tec -->
-<app-modal *ngIf="showAddTec" (close)="closeTecModal()">
-  <form class="formRegister" (ngSubmit)="submitTec()">
-    <h3>Agregar institución</h3>
-    <div class="forms"><label>CCT</label><input type="number" [(ngModel)]="newTec.CCT" name="CCT" required /></div>
-    <div class="forms"><label>Nombre</label><input [(ngModel)]="newTec.nombre" name="nombre" required /></div>
-    <div class="forms"><label>Dirección</label><input [(ngModel)]="newTec.direccion" name="direccion" /></div>
-    <div class="forms"><label>Logo</label><input type="file" (change)="handleTecLogoInput($event.target.files)" accept="image/*" /></div>
-    <div class="botones" style="grid-column:1 / -1;"><button class="register-btn" type="submit">Guardar</button><button class="login-btn" type="button" (click)="closeTecModal()">Cancelar</button></div>
+<!-- Modal para agregar/editar institución -->
+<app-modal *ngIf="showTecModal" (close)="closeTecModal()">
+  <form class="formRegister" (ngSubmit)="isEditingTec ? updateTec() : submitTec()">
+    <h3>
+      <i class="bi" [class.bi-building-add]="!isEditingTec" [class.bi-building-check]="isEditingTec"></i>
+      {{ isEditingTec ? 'Editar' : 'Agregar' }} institución
+    </h3>
+
+    <div class="forms">
+      <label><i class="bi bi-key"></i> CCT</label>
+      <input type="number" [(ngModel)]="newTec.CCT" name="CCT" required [disabled]="isEditingTec" />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-building"></i> Nombre</label>
+      <input [(ngModel)]="newTec.nombre" name="nombre" required />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-geo-alt"></i> Dirección</label>
+      <input [(ngModel)]="newTec.direccion" name="direccion" />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-envelope"></i> Correo</label>
+      <input type="email" [(ngModel)]="newTec.correo" name="correo" />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-telephone"></i> Teléfono</label>
+      <input type="tel" [(ngModel)]="newTec.telefono" name="telefono" />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-person"></i> Representante</label>
+      <input [(ngModel)]="newTec.representante" name="representante" />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-person-badge"></i> Puesto representante</label>
+      <input [(ngModel)]="newTec.puestoRepresentante" name="puestoRepresentante" />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-image"></i> Logo</label>
+      <input type="file" (change)="handleTecLogoInput($event.target.files)" accept="image/*" />
+      <img *ngIf="newTec.logo" [src]="newTec.logo" class="preview-logo" />
+    </div>
+
+    <div class="botones" style="grid-column:1 / -1;">
+      <button class="register-btn" type="submit">
+        <i class="bi" [class.bi-check-lg]="isEditingTec" [class.bi-plus-lg]="!isEditingTec"></i>
+        {{ isEditingTec ? 'Actualizar' : 'Guardar' }}
+      </button>
+      <button class="login-btn" type="button" (click)="closeTecModal()">
+        <i class="bi bi-x-lg"></i> Cancelar
+      </button>
+    </div>
   </form>
 </app-modal>
 
-<!-- modal add career -->
-<app-modal *ngIf="showAddCareer" (close)="closeCareerModal()">
-  <form class="formRegister" (ngSubmit)="submitCareer()">
-    <h3>Agregar carrera</h3>
-    <div class="forms"><label>Nombre</label><input [(ngModel)]="newCareer.nombre" name="cnombre" required /></div>
-    <div class="forms"><label>Clave</label><input [(ngModel)]="newCareer.clave" name="cclave" required /></div>
-    <div class="forms"><label>Población</label><input type="number" [(ngModel)]="newCareer.poblacion" name="cpoblacion" /></div>
-    <div class="forms"><label>Logo</label><input type="file" (change)="handleCareerLogoInput($event.target.files)" accept="image/*" /></div>
-    <div class="botones" style="grid-column:1 / -1;"><button class="register-btn" type="submit">Guardar</button><button class="login-btn" type="button" (click)="closeCareerModal()">Cancelar</button></div>
+<!-- Modal para agregar/editar carrera -->
+<app-modal *ngIf="showCareerModal" (close)="closeCareerModal()">
+  <form class="formRegister" (ngSubmit)="isEditingCareer ? updateCareer() : submitCareer()">
+    <h3>
+      <i class="bi" [class.bi-book-half]="!isEditingCareer" [class.bi-journal-check]="isEditingCareer"></i>
+      {{ isEditingCareer ? 'Editar' : 'Agregar' }} carrera
+    </h3>
+
+    <div class="forms">
+      <label><i class="bi bi-book"></i> Nombre</label>
+      <input [(ngModel)]="newCareer.nombre" name="nombre" required />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-key"></i> Clave</label>
+      <input [(ngModel)]="newCareer.clave" name="clave" required [disabled]="isEditingCareer" />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-people"></i> Población Registrada</label>
+      <input type="number" [(ngModel)]="newCareer.poblacion" name="poblacion" />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-target"></i> Población Esperada</label>
+      <input type="number" [(ngModel)]="newCareer.poblacionEsperada" name="poblacionEsperada" />
+    </div>
+
+    <div class="forms">
+      <label><i class="bi bi-image"></i> Logo</label>
+      <input type="file" (change)="handleCareerLogoInput($event.target.files)" accept="image/*" />
+      <img *ngIf="newCareer.logo" [src]="newCareer.logo" class="preview-logo" />
+    </div>
+
+    <div class="botones" style="grid-column:1 / -1;">
+      <button class="register-btn" type="submit">
+        <i class="bi" [class.bi-check-lg]="isEditingCareer" [class.bi-plus-lg]="!isEditingCareer"></i>
+        {{ isEditingCareer ? 'Actualizar' : 'Guardar' }}
+      </button>
+      <button class="login-btn" type="button" (click)="closeCareerModal()">
+        <i class="bi bi-x-lg"></i> Cancelar
+      </button>
+    </div>
   </form>
 </app-modal>

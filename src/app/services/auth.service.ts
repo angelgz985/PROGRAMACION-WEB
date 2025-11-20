@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { JsonStorageService, User } from './json-storage.service';
+import { JsonStorageService } from './json-storage.service';
+import { User } from '../models/users.model';
 
 @Injectable({
   providedIn: 'root'

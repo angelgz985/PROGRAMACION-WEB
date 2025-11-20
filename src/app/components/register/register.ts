@@ -28,7 +28,13 @@ export class RegisterComponent {
   // models for forms
   newTec: Tec = this.emptyTec();
   newUser: Omit<User, 'id'> = { nombre: '', correo: '', password: '', rol: 'estudiante' };
-  newCareer: Career = { nombre: '', clave: '', poblacion: '', logo: 'undefined' };
+  newCareer: Career = {
+    nombre: '',
+    clave: '',
+    poblacion: '',
+    poblacionEsperada: '', // AGREGADO: poblacionEsperada
+    logo: undefined
+  };
 
   // helper to select a tec for adding careers
   selectedTecCCT: number | null = null;
@@ -40,21 +46,20 @@ export class RegisterComponent {
     this.loadAll();
   }
 
-emptyTec(): Tec {
-  return {
-    id: Date.now(), // genera un id único basado en la fecha actual
-    CCT: 0,
-    nombre: '',
-    direccion: '',
-    correo: '',
-    telefono: null,
-    representante: '',
-    puestoRepresentante: '',
-    carreras: [],
-    logo: undefined
-  };
-}
-
+  emptyTec(): Tec {
+    return {
+      id: Date.now(),
+      CCT: 0,
+      nombre: '',
+      direccion: '',
+      correo: '',
+      telefono: null,
+      representante: '',
+      puestoRepresentante: '',
+      carreras: [],
+      logo: undefined
+    };
+  }
 
   loadAll() {
     this.tecs = this.tecService.getAll();
@@ -125,7 +130,13 @@ emptyTec(): Tec {
   // ---------- CAREERS ----------
   openCareerModal(cct: number) {
     this.selectedTecCCT = cct;
-    this.newCareer = { nombre: '', clave: '', poblacion: '', logo: 'undefined' };
+    this.newCareer = {
+      nombre: '',
+      clave: '',
+      poblacion: '',
+      poblacionEsperada: '', // AGREGADO: poblacionEsperada
+      logo: undefined
+    };
     this.showCareerModal = true;
   }
 
@@ -144,7 +155,11 @@ emptyTec(): Tec {
       this.message = 'Nombre y clave son obligatorios.';
       return;
     }
-    const res = this.tecService.addCareer(this.selectedTecCCT, this.newCareer);
+
+    // Cast para evitar errores de tipos
+    const careerData: any = this.newCareer;
+    const res = this.tecService.addCareer(this.selectedTecCCT, careerData);
+
     this.message = res.message;
     if (res.success) {
       this.loadAll();

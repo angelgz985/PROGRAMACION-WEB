@@ -1,7 +1,8 @@
 export interface Career {
-  id?: number; 
+  id?: number;
   nombre: string;
   clave: string;
   poblacion: string;
+  poblacionEsperada: string;
   logo?: string;
 }
