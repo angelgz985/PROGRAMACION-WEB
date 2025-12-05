@@ -2,24 +2,9 @@
   "usuarios": [
     {
       "id": 1,
-      "nombre": "Rodo",
-      "correo": "rodo@tecnm.mx",
-      "password": "rodo123",
-      "rol": "admin"
-    },
-    {
-      "id": 2,
-      "nombre": "Tony",
-      "correo": "tony@tecnm.mx",
-      "password": "tony123",
-      "rol": "admin"
-    },
-    {
-      "id": 11,
-      "nombre": "PEPETecNM",
-      "correo": "PEPIN@tecnm.mx",
-      "password": "PP",
-
+      "nombre": "Angel",
+      "correo": "Angel@tecnm.mx",
+      "password": "angel123",
       "rol": "admin"
     }
   ],

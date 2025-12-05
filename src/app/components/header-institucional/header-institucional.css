@@ -1,77 +1,315 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box; /* ← ¡ESENCIAL! */
+/* header-institucional.css */
+:root {
+  /* Colores institucionales */
+  --institutional-blue: #1e3a8a;
+  --institutional-dark-blue: #152c6b;
+  --institutional-light-blue: #3b82f6;
+  --gob-red: #9b2242;
+  --gob-gold: #d4af37;
+  --gob-dark-gold: #b8941f;
+  --neutral-white: #ffffff;
+  --neutral-light: #f8fafc;
+  --neutral-dark: #1f2937;
+  --neutral-gray: #6b7280;
+  --neutral-border: #e5e7eb;
+  --success: #10b981;
+  --danger: #ef4444;
 }
 
-.header-tec{
-    width: 100%;
-    display: flex;
-    background-color: #ffffff;
-    padding: 14px 22px;
-    align-items: center;      
-    justify-content: space-between;
-    border-bottom: 1px solid #e5e7eb; /* Línea sutil inferior */
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); /* Sombra muy leve */
+.institutional-header {
+  background: linear-gradient(135deg, var(--institutional-blue) 0%, var(--institutional-dark-blue) 100%);
+  color: var(--neutral-white);
+  padding: 0.75rem 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-bottom: 3px solid var(--gob-gold);
+  position: relative;
+  z-index: 1000;
 }
 
-.logo-institucion {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    color: #1a237e; /* Azul TecNM */
-    font-weight: 500;
-    margin-left: 50px;
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.logo-institucion img{
-    height: 58px;        
-    width: auto;      
-
+/* Sección de marca */
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: transform 0.3s ease;
 }
 
-.logo-institucion span {
-    line-height: 1.3;
-    font-size: 20px;
+.brand-section:hover {
+  transform: translateX(-5px);
 }
 
-.logo-institucion small {
-    font-size: 14px;
-    font-weight: 300;
-    color: #666;
-    display: block;
+.brand-section .logo {
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--gob-gold);
+  transition: all 0.3s ease;
 }
 
-.logomx{
-    height: 58px;        
-    width: auto;    
+.brand-section .logo:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
 }
 
-
-user-section
-
-
-.navbar {
-    display: flex;
-    align-items: center;
-    color: rgb(0, 0, 0);
-    align-items: end;
-    margin-right: 220px;
+.brand-section .logo i {
+  font-size: 1.5rem;
+  color: var(--gob-gold);
 }
 
-.navbar a {
-    text-decoration: none;
-    color: rgb(0, 0, 0);
-    transition: color 0.3s ease;
-    padding: 12px 24px;
-    font-size: 18px;
-    display: inline-block;
-    font-weight: 100;
+.institution-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--neutral-white);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  letter-spacing: -0.5px;
 }
 
+/* Sección de usuario */
+.user-section {
+  display: flex;
+  align-items: center;
+}
 
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+}
 
-.navbar a:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+.user-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gob-gold) 0%, var(--gob-dark-gold) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
 
+.user-avatar:hover {
+  transform: scale(1.1);
+  border-color: var(--neutral-white);
+}
+
+.avatar-icon {
+  font-size: 1.5rem;
+  color: var(--neutral-white);
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  gap: 0.1rem;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--neutral-white);
+}
+
+.user-role {
+  font-size: 0.75rem;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  color: var(--neutral-white);
+}
+
+/* Dropdown de usuario */
+.user-dropdown {
+  position: relative;
+  margin-left: 0.5rem;
+}
+
+.user-btn {
+  background: linear-gradient(135deg, var(--gob-gold) 0%, var(--gob-dark-gold) 100%);
+  color: var(--neutral-dark);
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+}
+
+.user-btn:hover {
+  background: linear-gradient(135deg, var(--gob-dark-gold) 0%, #a8821d 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+}
+
+.user-btn:active {
+  transform: translateY(0);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: var(--neutral-white);
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  min-width: 200px;
+  margin-top: 0.75rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  z-index: 1001;
+  border: 1px solid var(--neutral-border);
+  overflow: hidden;
+}
+
+.user-dropdown:hover .dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown-item {
+  padding: 0.875rem 1rem;
+  color: var(--neutral-dark);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.dropdown-item:hover {
+  background-color: var(--neutral-light);
+  color: var(--institutional-blue);
+  padding-left: 1.25rem;
+}
+
+.dropdown-item i {
+  width: 16px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.dropdown-item:last-child {
+  color: var(--danger);
+  border-top: 1px solid var(--neutral-border);
+}
+
+.dropdown-item:last-child:hover {
+  background-color: rgba(239, 68, 68, 0.05);
+  color: var(--danger);
+}
+
+/* Botones de autenticación */
+.auth-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+.login-btn {
+  background: linear-gradient(135deg, var(--gob-gold) 0%, var(--gob-dark-gold) 100%);
+  color: var(--neutral-dark);
+  border: none;
+  padding: 0.7rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+}
+
+.login-btn:hover {
+  background: linear-gradient(135deg, var(--gob-dark-gold) 0%, #a8821d 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+}
+
+.login-btn:active {
+  transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .header-container {
+    padding: 0 1rem;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .institution-title {
+    font-size: 1.2rem;
+  }
+
+  .user-details {
+    display: none;
+  }
+
+  .user-btn span,
+  .login-btn span {
+    display: none;
+  }
+
+  .user-btn,
+  .login-btn {
+    padding: 0.6rem;
+  }
+
+  .dropdown-menu {
+    right: -50px;
+    min-width: 160px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-section {
+    gap: 0.5rem;
+  }
+
+  .institution-title {
+    font-size: 1.1rem;
+  }
+
+  .brand-section .logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .brand-section .logo i {
+    font-size: 1.2rem;
+  }
 }

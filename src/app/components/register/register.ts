@@ -2,9 +2,8 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModalComponent } from '../modal/modal.component';
-import { UserService } from '../../services/user.service';
-import { TecService } from '../../services/tecs.service';
-import { User } from '../../models/users.model';
+import { DataService } from '../../services/data.service';
+import { AuthService } from '../../services/auth.service';
 import { Tec } from '../../models/tecs.model';
 import { Career } from '../../models/career.model';
 
@@ -23,47 +22,57 @@ export class RegisterComponent {
 
   // lists
   tecs: Tec[] = [];
-  users: User[] = [];
+  users: any[] = [];
 
   // models for forms
-  newTec: Tec = this.emptyTec();
-  newUser: Omit<User, 'id'> = { nombre: '', correo: '', password: '', rol: 'estudiante' };
-  newCareer: Career = {
+  newTec: Partial<Tec> = this.emptyTec();
+  newUser: any = { nombre: '', correo: '', password: '', rol: 'estudiante' };
+  newCareer: Partial<Career> = {
     nombre: '',
     clave: '',
-    poblacion: '',
-    poblacionEsperada: '', // AGREGADO: poblacionEsperada
-    logo: undefined
+    poblacion: 0,
+    poblacionEsperada: 0,
+    logo: ''
   };
 
   // helper to select a tec for adding careers
-  selectedTecCCT: number | null = null;
+  selectedTecId: number | null = null;
 
   // message (feedback)
   message = '';
+  messageType: 'success' | 'error' = 'success';
 
-  constructor(private userService: UserService, private tecService: TecService) {
+  constructor(
+    private dataService: DataService,
+    private authService: AuthService
+  ) {
     this.loadAll();
   }
 
-  emptyTec(): Tec {
+  emptyTec(): Partial<Tec> {
     return {
-      id: Date.now(),
       CCT: 0,
       nombre: '',
       direccion: '',
       correo: '',
-      telefono: null,
+      telefono: '',
       representante: '',
       puestoRepresentante: '',
-      carreras: [],
-      logo: undefined
+      logo: ''
     };
   }
 
   loadAll() {
-    this.tecs = this.tecService.getAll();
-    this.users = this.userService.getAll();
+    this.dataService.getAllTecs().subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.tecs = response.data;
+        }
+      },
+      error: (error) => {
+        this.showMessage('Error cargando instituciones', 'error');
+      }
+    });
   }
 
   // ---------- USERS ----------
@@ -78,17 +87,21 @@ export class RegisterComponent {
   }
 
   submitUser() {
-    // basic validation
-    if (!this.newUser.nombre.trim() || !this.newUser.correo.trim() || !this.newUser.password.trim()) {
-      this.message = 'Completa todos los campos del usuario.';
+    if (!this.newUser.nombre?.trim() || !this.newUser.correo?.trim() || !this.newUser.password?.trim()) {
+      this.showMessage('Completa todos los campos del usuario.', 'error');
       return;
     }
-    const res = this.userService.add(this.newUser);
-    this.message = res.message;
-    if (res.success) {
-      this.loadAll();
-      this.showUserModal = false;
-    }
+
+    this.authService.register(this.newUser).subscribe({
+      next: (response) => {
+        this.showMessage(response.message, 'success');
+        this.showUserModal = false;
+        this.loadAll();
+      },
+      error: (error) => {
+        this.showMessage(error, 'error');
+      }
+    });
   }
 
   // ---------- TECS ----------
@@ -103,17 +116,25 @@ export class RegisterComponent {
   }
 
   submitTec() {
-    // validation
-    if (!this.newTec.nombre.trim() || !this.newTec.CCT) {
-      this.message = 'Nombre y CCT son obligatorios.';
+    if (!this.newTec.nombre?.trim() || !this.newTec.CCT) {
+      this.showMessage('Nombre y CCT son obligatorios.', 'error');
       return;
     }
-    const res = this.tecService.add(this.newTec);
-    this.message = res.message;
-    if (res.success) {
-      this.loadAll();
-      this.showTecModal = false;
-    }
+
+    this.dataService.addTec(this.newTec).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.showMessage(response.message, 'success');
+          this.loadAll();
+          this.showTecModal = false;
+        } else {
+          this.showMessage(response.message, 'error');
+        }
+      },
+      error: (error) => {
+        this.showMessage('Error creando institución', 'error');
+      }
+    });
   }
 
   // handle logo upload for tec (file input)
@@ -128,44 +149,49 @@ export class RegisterComponent {
   }
 
   // ---------- CAREERS ----------
-  openCareerModal(cct: number) {
-    this.selectedTecCCT = cct;
+  openCareerModal(tecId: number) {
+    this.selectedTecId = tecId;
     this.newCareer = {
       nombre: '',
       clave: '',
-      poblacion: '',
-      poblacionEsperada: '', // AGREGADO: poblacionEsperada
-      logo: undefined
+      poblacion: 0,
+      poblacionEsperada: 0,
+      logo: ''
     };
     this.showCareerModal = true;
   }
 
   onCareerModalClose() {
     this.showCareerModal = false;
-    this.selectedTecCCT = null;
+    this.selectedTecId = null;
     this.message = '';
   }
 
   submitCareer() {
-    if (!this.selectedTecCCT) {
-      this.message = 'Selecciona una institución.';
+    if (!this.selectedTecId) {
+      this.showMessage('Selecciona una institución.', 'error');
       return;
     }
-    if (!this.newCareer.nombre.trim() || !this.newCareer.clave.trim()) {
-      this.message = 'Nombre y clave son obligatorios.';
+    if (!this.newCareer.nombre?.trim() || !this.newCareer.clave?.trim()) {
+      this.showMessage('Nombre y clave son obligatorios.', 'error');
       return;
     }
 
-    // Cast para evitar errores de tipos
-    const careerData: any = this.newCareer;
-    const res = this.tecService.addCareer(this.selectedTecCCT, careerData);
-
-    this.message = res.message;
-    if (res.success) {
-      this.loadAll();
-      this.showCareerModal = false;
-      this.selectedTecCCT = null;
-    }
+    this.dataService.addCareerToTec(this.selectedTecId, this.newCareer).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.showMessage(response.message, 'success');
+          this.loadAll();
+          this.showCareerModal = false;
+          this.selectedTecId = null;
+        } else {
+          this.showMessage(response.message, 'error');
+        }
+      },
+      error: (error) => {
+        this.showMessage('Error creando carrera', 'error');
+      }
+    });
   }
 
   handleCareerLogoInput(files: FileList | null) {
@@ -181,5 +207,14 @@ export class RegisterComponent {
   // helper: preview logo or fallback
   getTecLogo(tec: Tec) {
     return tec.logo ? tec.logo : null;
+  }
+
+  // Helper method to show messages
+  private showMessage(msg: string, type: 'success' | 'error') {
+    this.message = msg;
+    this.messageType = type;
+    setTimeout(() => {
+      this.message = '';
+    }, 5000);
   }
 }

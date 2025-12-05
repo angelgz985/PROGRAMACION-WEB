@@ -1,6 +1,12 @@
 <form (ngSubmit)="onLogin()" #loginForm="ngForm" class="login-form">
   <h2 id="tittleLogin">INICIAR SESIÓN</h2>
 
+  <!-- Mensaje de error -->
+  <div *ngIf="loginError" class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle"></i>
+    {{ loginError }}
+  </div>
+
   <div class="form-row">
     <label for="correo">Correo:</label>
     <input
@@ -10,6 +16,7 @@
       [(ngModel)]="loginUser.correo"
       required
       autocomplete="email"
+      class="form-control"
     />
   </div>
 
@@ -22,23 +29,30 @@
       [(ngModel)]="loginUser.password"
       required
       autocomplete="current-password"
+      class="form-control"
     />
   </div>
 
-  <!-- reCAPTCHA (opcional) -->
-  <div class="g-recaptcha"
-       data-sitekey="6LdJ-u4rAAAAAD7tsPjiRUuTKHIPfRt21ErDqoOI"
-       data-callback="onCaptchaResolved">
+  <!-- Botón de prueba (solo en desarrollo) -->
+  <div class="text-center mb-3">
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="useTestAccount()">
+      <i class="bi bi-key"></i> Usar cuenta de prueba
+    </button>
   </div>
 
   <div class="botones">
     <div>
-      <button type="button" class="register-btn" (click)="openRegister()">REGÍSTRATE</button>
-      <button type="submit" class="login-btn">INGRESAR</button>
+      <button type="button" class="register-btn" (click)="openRegister()">
+        <i class="bi bi-person-plus"></i> REGÍSTRATE
+      </button>
+      <button type="submit" class="login-btn">
+        <i class="bi bi-box-arrow-in-right"></i> INGRESAR
+      </button>
     </div>
   </div>
 </form>
 
+<!-- Resto del modal de registro... -->
 <!-- Modal de registro (usa tu componente modal) -->
 <app-modal *ngIf="showRegisterModal" (close)="closeRegister()">
   <form class="formRegister" (ngSubmit)="submitRegister()" #regForm="ngForm">

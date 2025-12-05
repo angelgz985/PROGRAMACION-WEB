@@ -1,73 +1,357 @@
-form {
-  max-width: 600px;
-  margin-top: 100px;
-  margin-left: 200px;
-  height: 400px;
+/* login.css */
+:root {
+  /* Colores institucionales */
+  --institutional-blue: #1e3a8a;
+  --institutional-dark-blue: #152c6b;
+  --institutional-light-blue: #3b82f6;
+  --gob-red: #9b2242;
+  --gob-gold: #d4af37;
+  --gob-dark-gold: #b8941f;
+  --neutral-white: #ffffff;
+  --neutral-light: #f8fafc;
+  --neutral-lighter: #f1f5f9;
+  --neutral-dark: #1f2937;
+  --neutral-gray: #6b7280;
+  --neutral-border: #e5e7eb;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
 }
 
-.form-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 15px;
+.login-form {
+  max-width: 450px;
+  margin: 3rem auto;
+  padding: 2.5rem;
+  background: var(--neutral-white);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--neutral-border);
+  position: relative;
+  overflow: hidden;
 }
 
-label {
-  width: 160px;
-  font-weight: 600;
-  font-size: 19px;
-  color: #343434;
-}
-
-input {
-  flex: 1;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+.login-form::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--gob-red) 0%, var(--gob-gold) 50%, var(--institutional-blue) 100%);
 }
 
 #tittleLogin {
-  display: block;
-  font-size: 30px;
+  text-align: center;
+  color: var(--institutional-blue);
+  margin-bottom: 2rem;
+  font-weight: 700;
+  font-size: 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--gob-gold);
+  position: relative;
 }
 
-button {
-  height: 49px;
+#tittleLogin::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100px;
-  margin: 20px 2px;
+  height: 3px;
+  background: var(--gob-red);
 }
 
-.login-btn {
-  color: rgb(97, 18, 50);
-  background-color: white;
-  border-color: rgb(97, 18, 50);
-  border-width: 2px;
+.alert {
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: none;
+  border-left: 5px solid;
+  background: var(--neutral-light);
 }
 
-.register-btn {
-  color: rgb(111, 114, 113);
-  background-color: white;
-  border-color: rgb(111, 114, 113);
-  border-width: 2px;
+.alert-danger {
+  border-left-color: var(--danger);
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.alert i {
+  font-size: 1.2rem;
+}
+
+.form-row {
+  margin-bottom: 1.5rem;
+}
+
+.form-row label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--neutral-dark);
+  font-size: 0.95rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 2px solid var(--neutral-border);
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: var(--neutral-white) !important;
+  color: var(--neutral-dark);
+  font-family: inherit;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--institutional-light-blue);
+  background: var(--neutral-white) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  transform: translateY(-1px);
+}
+
+.form-control:hover {
+  border-color: #cbd5e1;
+}
+
+.text-center.mb-3 {
+  margin: 1.5rem 0;
+}
+
+.btn-outline-secondary {
+  border: 2px solid var(--neutral-gray);
+  color: var(--neutral-gray);
+  background: var(--neutral-white);
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-outline-secondary:hover {
+  background: var(--neutral-gray);
+  color: var(--neutral-white);
+  border-color: var(--neutral-gray);
+  transform: translateY(-1px);
 }
 
 .botones {
-  display: flex;
-  justify-content: space-between;
-  margin-left: 390px;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--neutral-border);
 }
 
-.login-btn:hover {
-  background-color: rgb(97, 18, 50);
-  color: white;
+.botones > div {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.register-btn, .login-btn {
+  padding: 0.875rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 2px solid transparent;
+  text-decoration: none;
+  justify-content: center;
+  min-width: 140px;
+}
+
+.register-btn {
+  background: linear-gradient(135deg, var(--gob-gold) 0%, var(--gob-dark-gold) 100%);
+  color: var(--neutral-dark);
+  border-color: var(--gob-gold);
 }
 
 .register-btn:hover {
-  background-color: rgb(111, 114, 113);
-  color: white;
+  background: linear-gradient(135deg, var(--gob-dark-gold) 0%, #a8821d 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
 }
 
-.g-recaptcha {
-  display: flexbox;
-  align-self: self-end;
-  margin-left: 300px;
+.login-btn {
+  background: linear-gradient(135deg, var(--institutional-blue) 0%, var(--institutional-dark-blue) 100%);
+  color: var(--neutral-white);
+  border-color: var(--institutional-blue);
+}
+
+.login-btn:hover {
+  background: linear-gradient(135deg, var(--institutional-dark-blue) 0%, #0f1f4d 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
+}
+
+/* Modal de Registro */
+.formRegister {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 0.5rem 0;
+}
+
+.formRegister h3 {
+  color: var(--institutional-blue);
+  text-align: center;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 1.5rem;
+  border-bottom: 2px solid var(--gob-gold);
+  padding-bottom: 1rem;
+}
+
+.formRegister .forms {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.formRegister label {
+  font-weight: 600;
+  color: var(--neutral-dark);
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.formRegister label::after {
+  content: '*';
+  color: var(--danger);
+  font-weight: bold;
+  opacity: 0;
+}
+
+.formRegister input[required] + label::after {
+  opacity: 1;
+}
+
+.formRegister input,
+.formRegister select {
+  padding: 0.875rem 1rem;
+  border: 2px solid var(--neutral-border);
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: var(--neutral-white) !important;
+  color: var(--neutral-dark);
+  font-family: inherit;
+  width: 100%;
+}
+
+.formRegister input:focus,
+.formRegister select:focus {
+  outline: none;
+  border-color: var(--institutional-light-blue);
+  background: var(--neutral-white) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  transform: translateY(-1px);
+}
+
+.formRegister input:hover,
+.formRegister select:hover {
+  border-color: #cbd5e1;
+}
+
+/* Botones del modal de registro */
+.formRegister .botones {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--neutral-border);
+}
+
+/* Validación visual */
+.formRegister input:invalid:not(:focus):not(:placeholder-shown) {
+  border-color: var(--danger);
+  background: rgba(239, 68, 68, 0.05) !important;
+}
+
+.formRegister input:valid:not(:focus):not(:placeholder-shown) {
+  border-color: var(--success);
+  background: rgba(16, 185, 129, 0.05) !important;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .login-form {
+    margin: 1rem;
+    padding: 2rem 1.5rem;
+  }
+
+  .botones > div {
+    flex-direction: column;
+  }
+
+  .register-btn, .login-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #tittleLogin {
+    font-size: 1.5rem;
+  }
+
+  .formRegister h3 {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .login-form {
+    padding: 1.5rem 1rem;
+  }
+
+  .form-control {
+    padding: 0.75rem;
+  }
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-form {
+  animation: fadeIn 0.6s ease-out;
+}
+
+/* Estados de carga */
+.login-btn:disabled,
+.register-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Iconos */
+.bi {
+  font-size: 1.1em;
 }

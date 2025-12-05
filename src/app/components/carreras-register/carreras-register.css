@@ -1,0 +1,403 @@
+/* carreras-register.css */
+:root {
+  --institutional-blue: #1e3a8a;
+  --institutional-dark-blue: #152c6b;
+  --institutional-light-blue: #3b82f6;
+  --gob-red: #9b2242;
+  --gob-gold: #d4af37;
+  --neutral-white: #ffffff;
+  --neutral-light: #f8fafc;
+  --neutral-dark: #1f2937;
+  --neutral-gray: #6b7280;
+  --neutral-border: #e5e7eb;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}
+
+.page-container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 2.5rem;
+  background: var(--neutral-white);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--neutral-border);
+  position: relative;
+  overflow: hidden;
+}
+
+.page-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--gob-red) 0%, var(--gob-gold) 50%, var(--institutional-blue) 100%);
+}
+
+.page-container h1 {
+  color: var(--institutional-blue);
+  text-align: center;
+  margin-bottom: 2.5rem;
+  font-weight: 700;
+  font-size: 2.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--gob-gold);
+  position: relative;
+}
+
+.page-container h1::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 3px;
+  background: var(--gob-red);
+}
+
+/* Formulario */
+.formRegister {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.forms {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: relative;
+}
+
+.forms label {
+  font-weight: 600;
+  color: var(--institutional-dark-blue);
+  margin-bottom: 0.25rem;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.forms label::after {
+  content: '*';
+  color: var(--danger);
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.forms input[required] + label::after {
+  opacity: 1;
+}
+
+.forms input,
+.forms select {
+  padding: 0.875rem 1rem;
+  border: 2px solid var(--neutral-border);
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: var(--neutral-white) !important;
+  font-family: inherit;
+  color: var(--neutral-dark);
+  width: 100%;
+}
+
+.forms input:focus,
+.forms select:focus {
+  outline: none;
+  border-color: var(--institutional-light-blue);
+  background: var(--neutral-white) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  transform: translateY(-1px);
+}
+
+.forms input:hover,
+.forms select:hover {
+  border-color: #cbd5e1;
+}
+
+/* Campo de archivo específico */
+.forms input[type="file"] {
+  padding: 0.75rem;
+  background: var(--neutral-white) !important;
+  border: 2px dashed var(--neutral-border);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+}
+
+.forms input[type="file"]:hover {
+  border-color: var(--institutional-light-blue);
+  background: var(--neutral-white) !important;
+  border-style: solid;
+}
+
+.forms input[type="file"]:focus {
+  border-style: solid;
+  border-color: var(--institutional-light-blue);
+  background: var(--neutral-white) !important;
+}
+
+/* Vista previa del logo */
+.preview-logo {
+  margin-top: 0.75rem;
+  max-width: 120px !important;
+  max-height: 120px !important;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  border: 3px solid var(--neutral-border);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  display: block;
+  background: var(--neutral-white);
+  object-fit: contain;
+}
+
+.preview-logo:hover {
+  transform: scale(1.05);
+  border-color: var(--gob-gold);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Botones */
+.botones {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--neutral-border);
+}
+
+.register-btn {
+  background: linear-gradient(135deg, var(--institutional-blue) 0%, var(--institutional-dark-blue) 100%);
+  color: var(--neutral-white);
+  border: none;
+  padding: 1rem 2.5rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.register-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.register-btn:hover::before {
+  left: 100%;
+}
+
+.register-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(30, 58, 138, 0.4);
+}
+
+.register-btn:active {
+  transform: translateY(-1px);
+}
+
+.register-btn:disabled {
+  background: var(--neutral-gray);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.register-btn:disabled::before {
+  display: none;
+}
+
+/* Validación visual */
+.forms input:invalid:not(:focus):not(:placeholder-shown) {
+  border-color: var(--danger);
+  background: rgba(239, 68, 68, 0.05) !important;
+}
+
+.forms input:valid:not(:focus):not(:placeholder-shown) {
+  border-color: var(--success);
+  background: rgba(16, 185, 129, 0.05) !important;
+}
+
+/* Mensajes de error */
+.forms .error-message {
+  color: var(--danger);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.forms .error-message::before {
+  content: '⚠';
+  font-size: 0.8rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .page-container {
+    margin: 1rem;
+    padding: 2rem 1.5rem;
+  }
+
+  .formRegister {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .page-container h1 {
+    font-size: 1.75rem;
+  }
+
+  .botones {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .register-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-container {
+    padding: 1.5rem 1rem;
+    margin: 0.5rem;
+  }
+
+  .page-container h1 {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .forms input,
+  .forms select {
+    padding: 0.75rem;
+  }
+
+  .register-btn {
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+  }
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-container {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.forms {
+  animation: fadeIn 0.6s ease-out;
+  animation-fill-mode: both;
+}
+
+.forms:nth-child(1) { animation-delay: 0.1s; }
+.forms:nth-child(2) { animation-delay: 0.2s; }
+.forms:nth-child(3) { animation-delay: 0.3s; }
+.forms:nth-child(4) { animation-delay: 0.4s; }
+.forms:nth-child(5) { animation-delay: 0.5s; }
+
+/* Estados de carga */
+.loading {
+  position: relative;
+  pointer-events: none;
+}
+
+.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Iconos */
+.bi {
+  font-size: 1.1em;
+}
+
+/* Mejoras de accesibilidad */
+.forms input:focus-visible {
+  outline: 2px solid var(--institutional-light-blue);
+  outline-offset: 2px;
+}
+
+/* High contrast support */
+@media (prefers-contrast: high) {
+  .forms input,
+  .forms select {
+    border-width: 3px;
+  }
+
+  .forms input:focus,
+  .forms select:focus {
+    border-width: 3px;
+  }
+}
+
+/* Reduce motion support */
+@media (prefers-reduced-motion: reduce) {
+  .forms input,
+  .forms select,
+  .register-btn,
+  .preview-logo {
+    transition: none;
+  }
+
+  .page-container,
+  .forms {
+    animation: none;
+  }
+
+  .register-btn::before {
+    display: none;
+  }
+}

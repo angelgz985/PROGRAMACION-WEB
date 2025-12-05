@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ModalComponent } from '../modal/modal.component';
-import { JsonStorageService } from '../../services/json-storage.service';
+import { DataService } from '../../services/data.service';
 import { AuthService } from '../../services/auth.service';
 import { ChartService } from '../../services/chart.service';
 import { Tec } from '../../models/tecs.model';
@@ -19,10 +19,13 @@ import { Career } from '../../models/career.model';
 export class Dashboard implements OnInit, OnDestroy {
   tecs: Tec[] = [];
   selectedTec: Tec | null = null;
+  currentUser: any = null;
 
   // modals
   showTecModal = false;
   showCareerModal = false;
+  showExportModal = false;
+  showProfileModal = false;
 
   // editing flags
   isEditingTec = false;
@@ -31,12 +34,25 @@ export class Dashboard implements OnInit, OnDestroy {
   // models
   newTec: Partial<Tec> = this.getEmptyTec();
   newCareer: Partial<Career> = this.getEmptyCareer();
+  exportOptions = {
+    format: 'json' as 'json' | 'txt',
+    includeUsers: false,
+    includeInstitutions: true,
+    includeCareers: true
+  };
+
+  // file upload
+  selectedFile: File | null = null;
+
+  // loading states
+  loading = false;
+  loadingTecs = false;
 
   // charts storage
   private charts: Map<string, any> = new Map();
 
   constructor(
-    private storage: JsonStorageService,
+    private dataService: DataService,
     private auth: AuthService,
     private router: Router,
     private chartService: ChartService
@@ -47,6 +63,7 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.currentUser = this.auth.getCurrentUser();
     this.loadData();
   }
 
@@ -61,10 +78,10 @@ export class Dashboard implements OnInit, OnDestroy {
       nombre: '',
       direccion: '',
       correo: '',
-      telefono: null,
+      telefono: '',
       representante: '',
       puestoRepresentante: '',
-      logo: undefined,
+      logo: '',
       carreras: []
     };
   }
@@ -73,49 +90,139 @@ export class Dashboard implements OnInit, OnDestroy {
     return {
       nombre: '',
       clave: '',
-      poblacion: '',
-      poblacionEsperada: '',
-      logo: undefined
+      poblacion: 0,
+      poblacionEsperada: 0,
+      logo: ''
     };
   }
 
   loadData(): void {
-    this.tecs = this.storage.getAllTecs();
-    // Esperar a que el DOM se renderice antes de crear las gráficas
-    setTimeout(() => this.renderCharts(), 300);
+    this.loadingTecs = true;
+    this.dataService.getAllTecs().subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.tecs = response.data;
+        } else {
+          this.showAlert('Error cargando instituciones: ' + response.message, 'error');
+        }
+        this.loadingTecs = false;
+      },
+      error: (error) => {
+        this.showAlert('Error de conexión al cargar instituciones', 'error');
+        this.loadingTecs = false;
+      }
+    });
   }
 
   getTotalStudents(tec: Tec): number {
-    return tec.carreras.reduce((total, career) =>
-      total + (parseInt(career.poblacion) || 0), 0);
+    return tec.total_estudiantes || 0;
   }
 
- getProgressPercentage(career: Career): string {
-  const registrados = parseInt(career.poblacion) || 0;
-  const esperados = parseInt(career.poblacionEsperada) || 0;
-  if (esperados === 0) return '0';
-  const porcentaje = (registrados / esperados) * 100;
-  return Math.min(porcentaje, 100).toFixed(1); // Asegurar que no pase del 100%
-}
+  getProgressPercentage(career: Career): string {
+    const registrados = career.poblacion || 0;
+    const esperados = career.poblacionEsperada || 0;
+    if (esperados === 0) return '0';
+    const porcentaje = (registrados / esperados) * 100;
+    return Math.min(porcentaje, 100).toFixed(1);
+  }
 
-  // -------------------------------
-  // CHARTS MEJORADAS
-  // -------------------------------
+  getProgressPercentageNumber(career: Career): number {
+    const registrados = career.poblacion || 0;
+    const esperados = career.poblacionEsperada || 0;
+    if (esperados === 0) return 0;
+    const porcentaje = (registrados / esperados) * 100;
+    return Math.min(porcentaje, 100);
+  }
+
+  // ========== FILE OPERATIONS ==========
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.selectedFile = file;
+    }
+  }
+
+  importExcel(): void {
+    if (!this.selectedFile) {
+      this.showAlert('Selecciona un archivo Excel', 'error');
+      return;
+    }
+
+    // Nota: La funcionalidad de importar Excel necesitaría ser implementada en el backend
+    this.showAlert('Funcionalidad de importar Excel no disponible temporalmente', 'info');
+    this.selectedFile = null;
+  }
+
+  exportData(): void {
+    // Nota: La funcionalidad de exportar necesitaría ser implementada en el backend
+    this.showAlert('Funcionalidad de exportar no disponible temporalmente', 'info');
+    this.showExportModal = false;
+  }
+
+  // ========== PROFILE MANAGEMENT ==========
+  toggleProfileModal(): void {
+    this.showProfileModal = !this.showProfileModal;
+  }
+
+  openProfileModal(): void {
+    this.showProfileModal = true;
+  }
+
+  closeProfileModal(): void {
+    this.showProfileModal = false;
+  }
+
+  onProfileImageSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const profileData = { imagen: reader.result as string };
+        this.dataService.updateUserProfile(profileData).subscribe({
+          next: (response) => {
+            if (response.success) {
+              this.auth.updateUserProfile(profileData);
+              this.currentUser = this.auth.getCurrentUser();
+              this.showAlert('Imagen de perfil actualizada exitosamente', 'success');
+            }
+          },
+          error: (error) => {
+            this.showAlert('Error actualizando imagen de perfil', 'error');
+          }
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  // ========== CHARTS ==========
   private renderCharts(): void {
-    if (!this.selectedTec) return;
+    if (!this.selectedTec?.carreras) return;
 
     // Limpiar gráficas existentes
-    this.charts.forEach(chart => chart.destroy());
+    this.charts.forEach((chart) => {
+      if (chart && typeof chart.destroy === 'function') {
+        try {
+          chart.destroy();
+        } catch (error) {
+          console.error('Error destruyendo gráfica:', error);
+        }
+      }
+    });
     this.charts.clear();
 
-    // Esperar un poco para asegurar que el DOM esté listo
+    // Esperar a que el DOM esté listo
     setTimeout(() => {
-      this.selectedTec!.carreras.forEach(career => {
-        const poblacionRegistrada = parseInt(career.poblacion) || 0;
-        const poblacionEsperada = parseInt(career.poblacionEsperada) || poblacionRegistrada;
+      if (!this.selectedTec?.carreras) return;
+
+      this.selectedTec.carreras.forEach((career: Career) => {
+        if (!career?.id) return;
+
+        const poblacionRegistrada = career.poblacion || 0;
+        const poblacionEsperada = career.poblacionEsperada || poblacionRegistrada;
 
         try {
-          // Comparison chart
+          // Gráfica de comparación
           const comparisonChart = this.chartService.createComparisonChart(
             `comparisonChart-${career.id}`,
             career.nombre,
@@ -123,7 +230,7 @@ export class Dashboard implements OnInit, OnDestroy {
             poblacionEsperada
           );
 
-          // Progress chart
+          // Gráfica de progreso
           const progressChart = this.chartService.createProgressChart(
             `progressChart-${career.id}`,
             career.nombre,
@@ -131,18 +238,32 @@ export class Dashboard implements OnInit, OnDestroy {
             poblacionEsperada
           );
 
-          this.charts.set(`comparisonChart-${career.id}`, comparisonChart);
-          this.charts.set(`progressChart-${career.id}`, progressChart);
+          if (comparisonChart) {
+            this.charts.set(`comparisonChart-${career.id}`, comparisonChart);
+          }
+          if (progressChart) {
+            this.charts.set(`progressChart-${career.id}`, progressChart);
+          }
         } catch (error) {
-          console.error(`Error creando gráficas para carrera ${career.id}:`, error);
+          console.error(`Error creando gráficas para ${career.nombre}:`, error);
         }
       });
-    }, 100);
+
+      // Gráfica de tendencia
+      if (this.selectedTec.carreras.length > 0) {
+        const trendChart = this.chartService.createTrendChart(
+          'trendChart',
+          this.selectedTec.nombre
+        );
+
+        if (trendChart) {
+          this.charts.set('trendChart', trendChart);
+        }
+      }
+    }, 400);
   }
 
-  // -------------------------------
-  // INSTITUCIONES
-  // -------------------------------
+  // ========== INSTITUTIONS ==========
   openTecModal(): void {
     this.isEditingTec = false;
     this.newTec = this.getEmptyTec();
@@ -162,48 +283,62 @@ export class Dashboard implements OnInit, OnDestroy {
 
   submitTec(): void {
     if (!this.newTec.nombre || !this.newTec.CCT) {
-      alert('Nombre y CCT obligatorios');
+      this.showAlert('Nombre y CCT son obligatorios', 'error');
       return;
     }
 
+    this.loading = true;
     const tecData: any = this.newTec;
-    const res = this.storage.addTec(tecData);
-    alert(res.message);
 
-    if (res.success) {
-      this.loadData();
-      this.showTecModal = false;
-    }
+    const operation = this.isEditingTec && this.newTec.id
+      ? this.dataService.updateTec(this.newTec.id, tecData)
+      : this.dataService.addTec(tecData);
+
+    operation.subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.showAlert(response.message, 'success');
+          this.loadData();
+          this.showTecModal = false;
+        } else {
+          this.showAlert(response.message, 'error');
+        }
+        this.loading = false;
+      },
+      error: (error) => {
+        this.showAlert('Error procesando la institución', 'error');
+        this.loading = false;
+      }
+    });
   }
 
   updateTec(): void {
-    if (!this.newTec.id || !this.newTec.nombre) {
-      alert('Datos incompletos');
-      return;
-    }
-
-    const tecData: any = this.newTec;
-    const res = this.storage.updateTec(this.newTec.id, tecData);
-    alert(res.message);
-
-    if (res.success) {
-      this.loadData();
-      this.showTecModal = false;
-    }
+    this.submitTec();
   }
 
   deleteTec(tecId: number): void {
     if (!confirm('¿Estás seguro de eliminar esta institución? Se perderán todas sus carreras.')) return;
 
-    const res = this.storage.deleteTec(tecId);
-    alert(res.message);
-
-    if (res.success) {
-      this.loadData();
-    }
+    this.dataService.deleteTec(tecId).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.showAlert(response.message, 'success');
+          this.loadData();
+          if (this.selectedTec?.id === tecId) {
+            this.backToList();
+          }
+        } else {
+          this.showAlert(response.message, 'error');
+        }
+      },
+      error: (error) => {
+        this.showAlert('Error eliminando institución', 'error');
+      }
+    });
   }
 
-  handleTecLogoInput(files: FileList | null): void {
+  handleTecLogoInput(event: any): void {
+    const files: FileList = event.target.files;
     if (!files || files.length === 0) return;
     const file = files[0];
     const reader = new FileReader();
@@ -211,13 +346,24 @@ export class Dashboard implements OnInit, OnDestroy {
     reader.readAsDataURL(file);
   }
 
-  // -------------------------------
-  // CARRERAS
-  // -------------------------------
+  // ========== CAREERS ==========
   viewCareers(tec: Tec): void {
-    this.selectedTec = tec;
-    // Esperar a que se renderice la vista antes de crear gráficas
-    setTimeout(() => this.renderCharts(), 300);
+    this.loading = true;
+    this.dataService.getTecById(tec.id!).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.selectedTec = response.data;
+          setTimeout(() => this.renderCharts(), 300);
+        } else {
+          this.showAlert('Error cargando detalles de la institución', 'error');
+        }
+        this.loading = false;
+      },
+      error: (error) => {
+        this.showAlert('Error de conexión', 'error');
+        this.loading = false;
+      }
+    });
   }
 
   backToList(): void {
@@ -243,7 +389,8 @@ export class Dashboard implements OnInit, OnDestroy {
     this.isEditingCareer = false;
   }
 
-  handleCareerLogoInput(files: FileList | null): void {
+  handleCareerLogoInput(event: any): void {
+    const files: FileList = event.target.files;
     if (!files || files.length === 0) return;
     const file = files[0];
     const reader = new FileReader();
@@ -253,76 +400,105 @@ export class Dashboard implements OnInit, OnDestroy {
 
   submitCareer(): void {
     if (!this.selectedTec) {
-      alert('Selecciona institución');
+      this.showAlert('Selecciona una institución', 'error');
       return;
     }
 
     if (!this.newCareer.nombre || !this.newCareer.clave) {
-      alert('Nombre y clave obligatorios');
+      this.showAlert('Nombre y clave son obligatorios', 'error');
       return;
     }
 
     if (!this.newCareer.poblacionEsperada) {
-      this.newCareer.poblacionEsperada = this.newCareer.poblacion || '0';
+      this.newCareer.poblacionEsperada = this.newCareer.poblacion || 0;
     }
 
+    this.loading = true;
     const careerData: any = this.newCareer;
-    const res = this.storage.addCareerToTec(
-      this.selectedTec.id,
-      careerData
-    );
-    alert(res.message);
 
-    if (res.success) {
-      this.loadData();
-      this.selectedTec = this.storage.getTecById(this.selectedTec.id) ?? null;
-      this.showCareerModal = false;
-      // Recargar gráficas después de agregar nueva carrera
-      setTimeout(() => this.renderCharts(), 500);
-    }
-  }
+    const operation = this.isEditingCareer && this.newCareer.id && this.selectedTec.id
+      ? this.dataService.updateCareer(this.selectedTec.id, this.newCareer.id, careerData)
+      : this.selectedTec.id
+        ? this.dataService.addCareerToTec(this.selectedTec.id, careerData)
+        : null;
 
-  updateCareer(): void {
-    if (!this.selectedTec || !this.newCareer.id) {
-      alert('Datos incompletos');
+    if (!operation) {
+      this.showAlert('Error: ID de institución no válido', 'error');
+      this.loading = false;
       return;
     }
 
-    const careerData: any = this.newCareer;
-    const res = this.storage.updateCareer(
-      this.selectedTec.id,
-      this.newCareer.id,
-      careerData
-    );
-    alert(res.message);
+    operation.subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.showAlert(response.message, 'success');
+          this.loadData();
+          // Recargar los detalles de la institución seleccionada
+          if (this.selectedTec?.id) {
+            this.viewCareers(this.selectedTec);
+          }
+          this.showCareerModal = false;
+        } else {
+          this.showAlert(response.message, 'error');
+        }
+        this.loading = false;
+      },
+      error: (error) => {
+        this.showAlert('Error procesando la carrera', 'error');
+        this.loading = false;
+      }
+    });
+  }
 
-    if (res.success) {
-      this.loadData();
-      this.selectedTec = this.storage.getTecById(this.selectedTec.id) ?? null;
-      this.showCareerModal = false;
-      setTimeout(() => this.renderCharts(), 500);
-    }
+  updateCareer(): void {
+    this.submitCareer();
   }
 
   deleteCareer(careerId: number): void {
-    if (!this.selectedTec) return;
+    if (!this.selectedTec || !this.selectedTec.id) return;
+    if (!confirm('¿Estás seguro de eliminar esta carrera?')) return;
 
-    if (!confirm('¿Eliminar esta carrera?')) return;
+    this.dataService.deleteCareer(this.selectedTec.id, careerId).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.showAlert(response.message, 'success');
+          this.loadData();
+          // Recargar los detalles de la institución seleccionada
+          if (this.selectedTec?.id) {
+            this.viewCareers(this.selectedTec);
+          }
+        } else {
+          this.showAlert(response.message, 'error');
+        }
+      },
+      error: (error) => {
+        this.showAlert('Error eliminando carrera', 'error');
+      }
+    });
+  }
 
-    const res = this.storage.deleteCareer(this.selectedTec.id, careerId);
-    alert(res.message);
+  // ========== SESSION ==========
+  logout(): void {
+    this.auth.logout();
+  }
 
-    if (res.success) {
-      this.loadData();
-      this.selectedTec = this.storage.getTecById(this.selectedTec.id) ?? null;
-      setTimeout(() => this.renderCharts(), 500);
+  // ========== HELPER METHODS ==========
+  private showAlert(message: string, type: 'success' | 'error' | 'info' | 'warning'): void {
+    // Puedes implementar un sistema de alertas más sofisticado aquí
+    if (type === 'error' || type === 'warning') {
+      alert(`⚠ ${message}`);
+    } else {
+      alert(`✅ ${message}`);
     }
   }
 
-  // -------------------------------
-  // SESIÓN
-  // -------------------------------
-  logout(): void {
-    this.auth.logout();
+  // Helper para obtener carreras de una institución
+  getCareers(tec: Tec): Career[] {
+    return tec.carreras || [];
+  }
+
+  // Helper para verificar si el usuario es admin
+  isAdmin(): boolean {
+    return this.currentUser?.rol === 'admin';
   }
 }

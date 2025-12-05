@@ -21,7 +21,11 @@ export class UserService {
     if (users.some(u => u.correo === user.correo)) {
       return { success: false, message: 'Correo ya registrado' };
     }
-    const newUser: User = { id: Date.now(), ...user };
+    const newUser: User = {
+      ...user,
+      id: Date.now(),
+      fechaCreacion: new Date()
+    };
     users.push(newUser);
     localStorage.setItem(this.STORAGE, JSON.stringify(users));
     return { success: true, message: 'Usuario registrado' };

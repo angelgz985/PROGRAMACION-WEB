@@ -1,22 +1,18 @@
-// header-institucional.component.ts
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { User } from '../../models/users.model';
 
 @Component({
   selector: 'app-header-institucional',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule],
   templateUrl: './header-institucional.html',
   styleUrls: ['./header-institucional.css']
 })
 export class HeaderInstitucional implements OnInit, OnDestroy {
-  currentUser: User | null = null;
+  currentUser: any = null;
   isLoggedIn: boolean = false;
-  private userSubscription!: Subscription;
 
   constructor(
     private authService: AuthService,
@@ -24,36 +20,36 @@ export class HeaderInstitucional implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.userSubscription = this.authService.currentUser$.subscribe((user: any) => {
+    this.checkAuthentication();
+
+    // Suscribirse a cambios en el usuario
+    this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
       this.isLoggedIn = !!user;
     });
   }
 
   ngOnDestroy(): void {
-    if (this.userSubscription) {
-      this.userSubscription.unsubscribe();
+    // Cleanup si es necesario
+  }
+
+  private checkAuthentication(): void {
+    this.isLoggedIn = this.authService.isAuthenticated();
+    if (this.isLoggedIn) {
+      this.currentUser = this.authService.getCurrentUser();
     }
+  }
+
+  goToDashboard(): void {
+    this.router.navigate(['/dashboard']);
+  }
+
+  goToProfile(): void {
+    // Por ahora redirigimos a dashboard, puedes cambiar esto según necesites
+    this.router.navigate(['/dashboard']);
   }
 
   logout(): void {
     this.authService.logout();
   }
-
-  goToDashboard(): void {
-    if (this.isLoggedIn) {
-      this.router.navigate(['/dashboard']);
-    } else {
-      this.router.navigate(['/login']);
-    }
-  }
-
-  goToProfile(): void {
-  if (this.isLoggedIn && this.currentUser) {
-    this.router.navigate(['/perfil']);
-  } else {
-    // Opcional: redirigir al login si no está autenticado
-    this.router.navigate(['/login']);
-  }
-}
 }

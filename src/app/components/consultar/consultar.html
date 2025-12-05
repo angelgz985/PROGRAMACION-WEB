@@ -1,19 +1,58 @@
 <div class="table-container">
-  <table class="table">
-    <thead class="table-dark">
-        <tr>
-            <th>Nombre</th>
-            <th>Clave CCT</th>
-            <th>Telefono</th>
-            <th>Correo</th>
-            <th>Nombre del Representante</th>
-            <th>Puesto del Representante</th>
-            <th>Direccion</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr *ngFor="let institucion of instituciones">
-        </tr>
-    </tbody>
-</table>
+  <div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2><i class="bi bi-building"></i> Consulta de Instituciones</h2>
+      <span class="badge bg-primary">{{ instituciones.length }} instituciones</span>
+    </div>
 
+    <div class="card shadow">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>Nombre</th>
+                <th>Clave CCT</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+                <th>Representante</th>
+                <th>Puesto</th>
+                <th>Dirección</th>
+                <th>Carreras</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let institucion of instituciones" class="align-middle">
+                <td>
+                  <strong>{{ institucion.nombre }}</strong>
+                </td>
+                <td>
+                  <span class="badge bg-secondary">{{ institucion.CCT }}</span>
+                </td>
+                <td>{{ institucion.telefono || 'N/A' }}</td>
+                <td>
+                  <a *ngIf="institucion.correo" [href]="'mailto:' + institucion.correo" class="text-decoration-none">
+                    {{ institucion.correo }}
+                  </a>
+                  <span *ngIf="!institucion.correo">N/A</span>
+                </td>
+                <td>{{ institucion.representante || 'N/A' }}</td>
+                <td>{{ institucion.puestoRepresentante || 'N/A' }}</td>
+                <td>{{ institucion.direccion || 'N/A' }}</td>
+                <td>
+                  <span class="badge bg-info">{{ institucion.carreras?.length || 0 }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div *ngIf="instituciones.length === 0" class="text-center py-5">
+          <i class="bi bi-building-x display-1 text-muted"></i>
+          <h4 class="text-muted mt-3">No hay instituciones registradas</h4>
+          <p class="text-muted">Las instituciones aparecerán aquí una vez que sean agregadas en el dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,52 +1,96 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
-import { JsonStorageService } from './json-storage.service';
-import { User } from '../models/users.model';
+import { ApiService } from './api.service';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private currentUserSubject = new BehaviorSubject<User | null>(null);
-  currentUser$ = this.currentUserSubject.asObservable();
+  private currentUserSubject = new BehaviorSubject<any>(null);
+  public currentUser$ = this.currentUserSubject.asObservable();
 
   constructor(
-    private router: Router,
-    private storage: JsonStorageService
+    private apiService: ApiService,
+    private router: Router
   ) {
-    // Cargar usuario actual desde el storage
-    const currentUser = this.storage.getCurrentUser();
-    this.currentUserSubject.next(currentUser);
+    this.loadCurrentUser();
   }
 
-  login(correo: string, password: string): boolean {
-    const user = this.storage.validateCredentials(correo, password);
+  private loadCurrentUser() {
+    const token = localStorage.getItem('token');
+    const user = localStorage.getItem('currentUser');
 
-    if (!user) return false;
+    if (token && user) {
+      this.currentUserSubject.next(JSON.parse(user));
+    }
+  }
 
-    this.storage.setCurrentUser(user);
-    this.currentUserSubject.next(user);
+  login(correo: string, password: string): Observable<any> {
+    return new Observable(observer => {
+      this.apiService.login(correo, password).subscribe({
+        next: (response) => {
+          if (response.success) {
+            localStorage.setItem('token', response.token);
+            localStorage.setItem('currentUser', JSON.stringify(response.user));
+            this.currentUserSubject.next(response.user);
+            observer.next(response);
+            observer.complete();
+          } else {
+            observer.error(response.message);
+          }
+        },
+        error: (error) => {
+          observer.error(error.error?.message || 'Error de conexión');
+        }
+      });
+    });
+  }
 
-    return true;
+  register(userData: any): Observable<any> {
+    return new Observable(observer => {
+      this.apiService.register(userData).subscribe({
+        next: (response) => {
+          if (response.success) {
+            localStorage.setItem('token', response.token);
+            localStorage.setItem('currentUser', JSON.stringify(response.user));
+            this.currentUserSubject.next(response.user);
+            observer.next(response);
+            observer.complete();
+          } else {
+            observer.error(response.message);
+          }
+        },
+        error: (error) => {
+          observer.error(error.error?.message || 'Error de conexión');
+        }
+      });
+    });
   }
 
   logout(): void {
-    this.storage.setCurrentUser(null);
+    localStorage.removeItem('token');
+    localStorage.removeItem('currentUser');
     this.currentUserSubject.next(null);
     this.router.navigate(['/login']);
   }
 
-  getCurrentUser(): User | null {
+  isAuthenticated(): boolean {
+    return !!localStorage.getItem('token');
+  }
+
+  getCurrentUser(): any {
     return this.currentUserSubject.value;
   }
 
-  isAuthenticated(): boolean {
-    return !!this.getCurrentUser();
+  updateUserProfile(userData: any): void {
+    const currentUser = this.getCurrentUser();
+    const updatedUser = { ...currentUser, ...userData };
+    localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+    this.currentUserSubject.next(updatedUser);
   }
 
-  hasRole(role: 'admin' | 'representante' | 'estudiante'): boolean {
-    const user = this.getCurrentUser();
-    return user?.rol === role;
+  getToken(): string | null {
+    return localStorage.getItem('token');
   }
 }

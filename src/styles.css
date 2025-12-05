@@ -1,5 +1,504 @@
-/* You can add global styles to this file, and also import other style files */
-html, body {
+/* app.css - CSS Global */
+/* app.css - CSS Global Corregido */
+:root {
+  /* Colores gubernamentales */
+  --gob-red: #9b2242;
+  --gob-dark-red: #7a1a34;
+  --gob-light-red: #b83a5e;
+  --gob-gold: #d4af37;
+  --gob-dark-gold: #b8941f;
+
+  /* Colores institucionales */
+  --institutional-blue: #1e3a8a;
+  --institutional-dark-blue: #152c6b;
+  --institutional-light-blue: #3b82f6;
+
+  /* Colores neutrales */
+  --neutral-dark: #1f2937;
+  --neutral-gray: #6b7280;
+  --neutral-light: #f8fafc;
+  --neutral-white: #ffffff;
+  --neutral-border: #e5e7eb;
+
+  /* Colores de estado */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+}
+
+* {
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--neutral-light);
+  color: var(--neutral-dark);
+  line-height: 1.6;
+}
+
+/* Header de Gobierno */
+.header-gob {
+  background: linear-gradient(135deg, var(--gob-red) 0%, var(--gob-dark-red) 100%);
+  color: white;
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-bottom: 3px solid var(--gob-gold);
+}
+
+.header-gob .logo img {
+  height: 50px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+
+.header-gob .navbar {
+  display: flex;
+  gap: 2rem;
+}
+
+.header-gob .navbar a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+.header-gob .navbar a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  text-decoration: none;
+}
+
+/* Header Institucional */
+.institutional-header {
+  background: linear-gradient(135deg, var(--institutional-blue) 0%, var(--institutional-dark-blue) 100%);
+  color: white;
+  padding: 1rem 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  border-bottom: 2px solid var(--gob-gold);
+}
+
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brand-section .logo {
+  font-size: 2.5rem;
+  color: var(--gob-gold);
+}
+
+.institution-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+  color: white;
+}
+
+.user-section .user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+}
+
+.user-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-icon {
+  font-size: 1.8rem;
+  color: var(--gob-gold);
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.user-role {
+  font-size: 0.8rem;
+  opacity: 0.9;
+  text-transform: capitalize;
+}
+
+.user-dropdown {
+  position: relative;
+}
+
+.user-btn {
+  background: var(--gob-gold);
+  color: var(--neutral-dark);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.user-btn:hover {
+  background: var(--gob-dark-gold);
+  transform: translateY(-1px);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  min-width: 180px;
+  margin-top: 0.5rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+.user-dropdown:hover .dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown-item {
+  padding: 0.75rem 1rem;
+  color: var(--neutral-dark);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background-color: var(--neutral-light);
+  color: var(--institutional-blue);
+}
+
+.dropdown-item:first-child {
+  border-radius: 8px 8px 0 0;
+}
+
+.dropdown-item:last-child {
+  border-radius: 0 0 8px 8px;
+  color: var(--danger);
+}
+
+.auth-buttons .login-btn {
+  background: var(--gob-gold);
+  color: var(--neutral-dark);
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.auth-buttons .login-btn:hover {
+  background: var(--gob-dark-gold);
+  transform: translateY(-1px);
+}
+
+/* Contenido Principal */
+main {
+  min-height: calc(100vh - 140px);
+  padding: 2rem 0;
+}
+
+
+/* ========== CORRECCIONES PARA MODALES ========== */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* Asegurar que esté por encima de todo */
+}
+
+.modal-content {
+  background: var(--neutral-white);
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  z-index: 10000; /* Más alto que el backdrop */
+}
+
+.modal-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--neutral-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--neutral-white);
+  border-radius: 12px 12px 0 0;
+}
+
+.modal-title {
+  color: var(--institutional-blue);
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal-body {
+  padding: 1.5rem;
+  background: var(--neutral-white);
+}
+
+.modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--neutral-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  background: var(--neutral-white);
+  border-radius: 0 0 12px 12px;
+}
+
+/* Botón de cerrar CORREGIDO - Solo uno visible */
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+  color: var(--neutral-gray);
+  transition: color 0.3s ease;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+}
+
+.btn-close:hover {
+  background: var(--neutral-light);
+  color: var(--neutral-dark);
+}
+
+/* Ocultar el botón de cerrar duplicado si existe */
+.modal-header .btn-close:last-child {
+  display: none;
+}
+
+/* ========== CORRECCIONES PARA FORMULARIOS ========== */
+/* Asegurar que todos los inputs tengan fondo blanco */
+.form-control,
+.forms input,
+.forms select,
+.forms textarea {
+  background: var(--neutral-white) !important;
+  border: 2px solid var(--neutral-border);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  width: 100%;
+  color: var(--neutral-dark);
+}
+
+.form-control:focus,
+.forms input:focus,
+.forms select:focus,
+.forms textarea:focus {
+  outline: none;
+  border-color: var(--institutional-light-blue);
+  background: var(--neutral-white) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Inputs de archivo con fondo blanco */
+.forms input[type="file"] {
+  background: var(--neutral-white) !important;
+  border: 2px dashed var(--neutral-border);
+  padding: 0.75rem;
+  cursor: pointer;
+}
+
+.forms input[type="file"]:hover {
+  border-color: var(--institutional-light-blue);
+  background: var(--neutral-white) !important;
+}
+
+/* ========== CORRECCIONES PARA IMÁGENES ========== */
+.preview-logo {
+  max-width: 120px !important;
+  max-height: 120px !important;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  border: 2px solid var(--neutral-border);
+  margin-top: 0.5rem;
+  display: block;
+  object-fit: contain;
+}
+
+/* Prevenir que las imágenes se expandan demasiado */
+.logo-thumb,
+.avatar-img,
+.avatar-img-large {
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* ========== CORRECCIONES PARA DROPDOWNS ========== */
+/* Asegurar que los dropdowns tengan z-index alto */
+.profile-dropdown,
+.user-dropdown .dropdown-menu {
+  z-index: 1000;
+  position: absolute;
+  background: var(--neutral-white);
+}
+
+/* ========== CORRECCIONES ESPECÍFICAS PARA DASHBOARD ========== */
+/* Asegurar que los modales del dashboard tengan prioridad */
+app-modal {
+  z-index: 10000;
+}
+
+/* Corregir el contenedor de importación */
+.import-wrapper {
+  background: var(--neutral-white);
+  border: 1px solid var(--neutral-border);
+  border-radius: 8px;
+  padding: 0.5rem;
+}
+
+/* ========== CORRECCIONES PARA BOTONES ========== */
+.btn {
+  background: var(--neutral-white);
+  border: 2px solid;
+  border-radius: 6px;
+  padding: 0.625rem 1.25rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--institutional-blue) 0%, var(--institutional-dark-blue) 100%);
+  color: var(--neutral-white);
+  border-color: var(--institutional-blue);
+}
+
+.btn-outline-primary {
+  background: var(--neutral-white);
+  color: var(--institutional-blue);
+  border-color: var(--institutional-blue);
+}
+
+.btn-outline-secondary {
+  background: var(--neutral-white);
+  color: var(--neutral-gray);
+  border-color: var(--neutral-gray);
+}
+
+/* ========== CORRECCIONES PARA TABLAS ========== */
+.table {
+  background: var(--neutral-white);
+}
+
+.table th {
+  background: var(--neutral-light);
+}
+
+/* ========== CORRECCIONES PARA TARJETAS ========== */
+.card {
+  background: var(--neutral-white);
+  border: 1px solid var(--neutral-border);
+}
+
+/* ========== UTILIDADES ========== */
+.bg-white {
+  background: var(--neutral-white) !important;
+}
+
+.text-white {
+  color: var(--neutral-white) !important;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+  .modal-content {
+    width: 95%;
+    margin: 1rem;
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 1rem;
+  }
+}
+
+/* ========== ANIMACIONES ========== */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-content {
+  animation: modalFadeIn 0.3s ease-out;
 }

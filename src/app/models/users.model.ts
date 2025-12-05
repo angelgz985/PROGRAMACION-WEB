@@ -1,7 +1,10 @@
 export interface User {
-  id: number;
+  id?: number;
   nombre: string;
   correo: string;
   password: string;
-  rol: 'admin' | 'representante' | 'estudiante';
+  rol: 'estudiante' | 'representante' | 'admin';
+  imagen?: string;
+  fechaCreacion?: Date;
+  created_at?: string;  // Para compatibilidad con la base de datos
 }

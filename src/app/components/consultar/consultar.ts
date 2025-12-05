@@ -1,41 +1,49 @@
 import { Component, OnInit } from '@angular/core';
-import { UserService } from '../../services/user.service';
 import { CommonModule } from '@angular/common';
-import { User } from '../../models/users.model';
+import { DataService } from '../../services/data.service';
+import { Tec } from '../../models/tecs.model';
 
 @Component({
   selector: 'app-consultar',
+  standalone: true,
   imports: [CommonModule],
   templateUrl: './consultar.html',
   styleUrl: './consultar.css'
 })
 export class Consultar implements OnInit {
+  instituciones: Tec[] = [];
+  loading = true;
+  error = '';
 
-  instituciones: User[] = [];
+  constructor(private dataService: DataService) {}
 
-/*  Instituciones: Omit<User, 'id'> = {
-      user: '',
-      correo: '',
-      password: '',
-      name: '',
-      cct: '',
-      telefono: 0,
-      representante: '',
-      puestoRepresentante: '',
-      direccion: ''
-  }
-*/
-constructor(
-  private userService: UserService
-){}
-
-  ngOnInit(): void{
-    this.loadUser();
+  ngOnInit(): void {
+    this.loadInstitutions();
   }
 
-loadUser(){
-  //this.instituciones = this.userService.getUsers();
-  
-}
+  loadInstitutions(): void {
+    this.loading = true;
+    this.dataService.getAllTecs().subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.instituciones = response.data;
+        } else {
+          this.error = response.message;
+        }
+        this.loading = false;
+      },
+      error: (error) => {
+        this.error = 'Error cargando instituciones';
+        this.loading = false;
+      }
+    });
+  }
 
+  getCarrerasCount(tec: Tec): number {
+    return tec.carreras_count || 0;
+  }
+
+  getTotalEstudiantes(tec: Tec): number {
+    return tec.total_estudiantes || 0;
+  }
 }

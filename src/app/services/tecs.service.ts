@@ -22,7 +22,12 @@ export class TecService {
     if (tecs.some(t => t.CCT === tec.CCT)) {
       return { success: false, message: 'CCT ya registrado' };
     }
-    const newTec: Tec = { id: Date.now(), ...tec, carreras: [] };
+    const newTec: Tec = {
+      ...tec,
+      id: Date.now(),
+      carreras: [],
+      fechaCreacion: new Date()
+    };
     tecs.push(newTec);
     localStorage.setItem(this.STORAGE, JSON.stringify(tecs));
     return { success: true, message: 'Institución registrada' };
@@ -37,7 +42,11 @@ export class TecService {
     if (tecs[idx].carreras!.some(c => c.clave === career.clave)) {
       return { success: false, message: 'Clave de carrera ya existe' };
     }
-    const newCareer: Career = { id: Date.now(), ...career };
+    const newCareer: Career = {
+      ...career,
+      id: Date.now(),
+      fechaCreacion: new Date()
+    };
     tecs[idx].carreras!.push(newCareer);
     localStorage.setItem(this.STORAGE, JSON.stringify(tecs));
     return { success: true, message: 'Carrera agregada' };
